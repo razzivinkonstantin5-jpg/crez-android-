@@ -1,0 +1,166 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crez</title>
+<style>
+:root {
+  --bg:#f7f6f2; --panel:#fff; --text:#292825;
+  --muted:#85837e; --line:#e7e5df; --accent:#c8795d;
+}
+body.dark {
+  --bg:#242424; --panel:#303030; --text:#eee;
+  --muted:#aaa; --line:#444; --accent:#d28a70;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0; background:var(--bg); color:var(--text);
+  font-family:Arial,sans-serif; height:100vh;
+}
+header {
+  height:62px; display:flex; align-items:center;
+  justify-content:space-between; padding:0 18px;
+  border-bottom:1px solid var(--line);
+}
+.logo { font-size:25px; font-weight:bold; letter-spacing:-1px; }
+.logo span { color:var(--accent); }
+.actions { display:flex; gap:16px; }
+button {
+  border:0; background:transparent; color:var(--text);
+  font-size:20px; padding:8px; cursor:pointer;
+}
+main {
+  height:calc(100vh - 62px); display:flex;
+  flex-direction:column; max-width:850px; margin:auto;
+  padding:16px;
+}
+.welcome {
+  flex:1; display:flex; flex-direction:column;
+  justify-content:center; align-items:center;
+  text-align:center; padding-bottom:40px;
+}
+.mark {
+  color:var(--accent); font-size:38px; font-weight:bold;
+  margin-bottom:18px;
+}
+h1 { font-size:32px; font-weight:500; margin:0 0 12px; }
+.subtitle { color:var(--muted); font-size:16px; }
+#messages {
+  flex:1; overflow-y:auto; padding:12px 0;
+  display:flex; flex-direction:column; gap:22px;
+}
+.message { line-height:1.55; white-space:pre-wrap; }
+.user {
+  align-self:flex-end; background:var(--panel);
+  border:1px solid var(--line); padding:12px 16px;
+  border-radius:18px; max-width:85%;
+}
+.assistant { align-self:stretch; padding:4px 2px; }
+.composer {
+  background:var(--panel); border:1px solid var(--line);
+  border-radius:22px; padding:12px;
+  box-shadow:0 3px 14px #0000000a;
+}
+textarea {
+  width:100%; resize:none; border:0; outline:0;
+  background:transparent; color:var(--text);
+  font:16px Arial; min-height:48px; padding:8px;
+}
+.bottom {
+  display:flex; justify-content:space-between;
+  align-items:center; padding:4px 5px 0;
+}
+.hint { color:var(--muted); font-size:12px; }
+.send {
+  background:var(--text); color:var(--bg);
+  border-radius:12px; padding:9px 15px; font-size:16px;
+}
+.hidden { display:none !important; }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">cre<span>z</span></div>
+  <div class="actions">
+    <button onclick="newChat()" aria-label="Новый чат">＋</button>
+    <button onclick="toggleTheme()" aria-label="Тема">◐</button>
+  </div>
+</header>
+
+<main>
+  <section class="welcome" id="welcome">
+    <div class="mark">c.</div>
+    <h1>С чего начнём?</h1>
+    <div class="subtitle">Crez — твой ИИ-помощник</div>
+  </section>
+
+  <section id="messages" class="hidden"></section>
+
+  <div class="composer">
+    <textarea id="prompt" placeholder="Напиши сообщение Crez..."
+      rows="2"></textarea>
+    <div class="bottom">
+      <span class="hint">Crez · Демо-режим</span>
+      <button class="send" onclick="sendMessage()">↑</button>
+    </div>
+  </div>
+</main>
+
+<script>
+const promptBox = document.getElementById('prompt');
+const messages = document.getElementById('messages');
+const welcome = document.getElementById('welcome');
+
+function toggleTheme() {
+  document.body.classList.toggle('dark');
+  localStorage.setItem('crez-dark',
+    document.body.classList.contains('dark'));
+}
+if (localStorage.getItem('crez-dark') === 'true') {
+  document.body.classList.add('dark');
+}
+
+function newChat() {
+  messages.innerHTML = '';
+  messages.classList.add('hidden');
+  welcome.classList.remove('hidden');
+  promptBox.value = '';
+}
+
+function addMessage(text, type) {
+  const item = document.createElement('div');
+  item.className = 'message ' + type;
+  item.textContent = text;
+  messages.appendChild(item);
+  messages.scrollTop = messages.scrollHeight;
+}
+
+function sendMessage() {
+  const text = promptBox.value.trim();
+  if (!text) return;
+
+  welcome.classList.add('hidden');
+  messages.classList.remove('hidden');
+  addMessage(text, 'user');
+  promptBox.value = '';
+
+  setTimeout(() => {
+    addMessage(
+      'Привет! Я Crez. Сейчас я работаю в демо-режиме. ' +
+      'Настоящий искусственный интеллект подключим позже.',
+      'assistant'
+    );
+  }, 500);
+}
+
+promptBox.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+});
+</script>
+</body>
+</html>
